@@ -13,13 +13,19 @@ df = pd.read_csv("sales_data.csv")
 #print(df.groupby("Region")["Sales"].sum())
 #print(df.groupby("Region")["Sales"].mean())
 
-print("--- Laptop ---")
+print("--- Sale of Laptop ---")
 print(df[df['Product'] == 'Laptop'])
 
-print("--- 30000 se zyada wali Sale ---")
+print("--- Sale more than 30000  ---")
 print(df[df['Sales'] > 30000])
 
-print("--- North ki Sale ---")
+print("--- Sale in North ---")
 print(df[df['Region'] == 'North'])
 
 print(df[(df['Product'] == 'Laptop') & (df['Region'] == 'North')])
+
+# Sorting in Descending Order
+print("Sorting in Descending Order\n",df.sort_values(by='Sales', ascending=False))
+
+# Sorting in Ascending Order
+print("Sorting in Ascending Order\n",df.sort_values(by='Sales', ascending=True))
