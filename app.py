@@ -1,12 +1,21 @@
+import streamlit as st
 import pandas as pd
 
-file_name = input("Enter the file name: ") # sales_data.csv
-df = pd.read_csv(file_name)
+st.title("Meri AI Data Analyst 💚")
 
-print("Columns List:", df.columns.tolist())
+file = st.file_uploader("Apni CSV File Yaha Daalo", type=["csv"])
 
-product = input("which Product you want to check? ") # Laptop / Phone
+if file is not None:
+    df = pd.read_csv(file)
+    
+    st.write("Tera Data:")
+    st.write(df)
 
-result = df[df['Product'] == product]
-print(result)
-print("Total Sales:", result['Sales'].sum())
+    product = st.selectbox("Kaunsa Product dekhna hai?", df['Product'].unique())
+
+    result = df[df['Product'] == product]
+    st.write(result)
+
+    st.success(f"Total Sales: {result['Sales'].sum()}")
+else:
+    st.info("Pehle upar se file upload karo!")
