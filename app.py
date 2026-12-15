@@ -1,4 +1,6 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+
 df = pd.read_csv("sales_data.csv")
 #print(df)
 #print(df.head())
@@ -37,4 +39,11 @@ print(df.sort_values(by='Sales', ascending=False).head(3))
 print(df.groupby('Product')['Sales'].count())
 print(df.groupby('Region')['Sales'].sum())
 
-df.groupby('Product')['Sales'].sum().sort_values(ascending=False)
+#print(df.groupby('Product')['Sales'].sum().sort_values(ascending=False))
+
+product_sales = df.groupby('Product')['Sales'].sum().sort_values(ascending=False)
+product_sales.plot(kind='bar', color='blue')
+plt.title('Total Sales Of Products')
+plt.xlabel('Product')
+plt.ylabel('Sales')
+plt.show()
