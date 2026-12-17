@@ -3,13 +3,15 @@ import pandas as pd
 import duckdb
 from google import genai
 import plotly.express as px
+import os
+from dotenv import load_dotenv
 
-st.title("Meri AI Data Analyst 💚🤖")
+load_dotenv()
 
-# Yaha apni API Key daalo - GitHub pe daalte time isko hata dena!
-#model = genai.GenerativeModel("gemini-1.5-flash")
+st.title("AI Data Analyst Agent💚🤖")
 
-client = genai.Client(api_key="API KEY")
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key)
 
 file = st.file_uploader("CSV ya Excel File Daalo", type=["csv", "xlsx"])
 
@@ -19,12 +21,12 @@ if file is not None:
     else:
         df = pd.read_excel(file)
 
-    st.write("Tera Data:")
+    st.write("Data inside the Given File:")
     st.write(df)
 
-    st.subheader("AI se Kuch Bhi Pucho 💬")
+    st.subheader("Ask AI💬")
     st.write("Jaise: 'Sabse zyada bikne wala product kaun sa hai?'")
-    question = st.text_input("Apna Question Likho:")
+    question = st.text_input("Write your question:")
 
     if st.button("AI se Pucho"):
         if question:
@@ -72,4 +74,4 @@ if file is not None:
                     st.error(f"SQL me galti ho gayi: {e}")
                     st.info("Dobara thoda alag tarike se puch ke dekho!")
 else:
-    st.info("Pehle file upload karo!")
+    st.info("First Upload your File!")
