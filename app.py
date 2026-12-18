@@ -10,6 +10,9 @@ load_dotenv()
 
 st.title("AI Data Analyst Agent💚🤖")
 
+if "history" not in st.session_state:
+    st.session_state.history = []
+
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
@@ -69,9 +72,21 @@ if file is not None:
                     """
                     insight = client.models.generate_content(model="gemini-3.8-flash", contents=prompt_insight)
                     st.success(insight.text)
+                    st.session_state.history.append((question, result_df, insight.text))
 
                 except Exception as e:
                     st.error(f"SQL me galti ho gayi: {e}")
-                    st.info("Dobara thoda alag tarike se puch ke dekho!")
+                    st.info("Let's ask Question in another Way!")
+
+    st.subheader("Puraani Baat-Cheet 💬")
+    for q, ans_df, ins in st.session_state.history:
+        st.write(f"Q: {q}")
+        st.write(ans_df)
+        st.success(ins)
+    
+    if st.button("Clear Chat History 🧹"):
+        st.session_state.history = []
+        st.rerun()
+
 else:
     st.info("First Upload your File!")
