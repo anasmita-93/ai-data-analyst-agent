@@ -33,17 +33,28 @@ if file is not None:
 
     if st.button("AI se Pucho"):
         if question:
+            # Follow-up ke liye Puraani Baat-Cheet nikaalo
+            history_text = ""
+            for old_q, old_df, old_ins in st.session_state.history[-3:]:
+                history_text += f"Pehla Question tha: {old_q}\n"
+
             # 1. Question -> SQL
             prompt_sql = f"""
             Table ka naam 'df' hai.
             Columns: {list(df.columns)}
             Sample data: {df.head(3).to_string()}
 
-            User Question: {question}
+            Puraani Baat-Cheet:
+            {history_text}
 
+            User ka Naya Question: {question}
+
+            Agar naya question adhoora hai jaise 'aur keyboard ka?', 'iska kya?', 'aur iska?' to puraani baat-cheet se samajh ke usko poora question banao.
+            Jaise agar pehle 'mouse ki total sales' puchi thi aur ab 'aur keyboard ka?' pucha hai to matlab 'keyboard ki total sales' hai.
             Sirf ek SQL query likho, koi extra baat mat karo, koi ``` mat lagao.
             Example: SELECT Product, SUM(Sales) as Total FROM df GROUP BY Product ORDER BY Total DESC
             """
+
             with st.spinner("AI SQL bana raha hai..."):
                 sql_response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt_sql)
                 sql_query = sql_response.text.replace("```sql", "").replace("```", "").strip()
