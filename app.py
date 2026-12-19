@@ -81,9 +81,15 @@ if file is not None:
                     Answer Data: {result_df.to_string()}
                     Isko 3 line me bahut simple Hindi/Hinglish me samjhao, jaise dost ko samjhate hai.
                     """
-                    insight = client.models.generate_content(model="gemini-3.8-flash", contents=prompt_insight)
-                    st.success(insight.text)
-                    st.session_state.history.append((question, result_df, insight.text))
+                    try:
+                        insight = client.models.generate_content(model="gemini-3.8-flash", contents=prompt_insight)
+                        insight_text = insight.text
+                        st.success(insight_text)
+                    except:
+                        insight_text = "AI busy hai, par Jawab upar mil gaya hai!"
+                        st.info(insight_text)
+                    
+                    st.session_state.history.append((question, result_df, insight_text))
 
                 except Exception as e:
                     st.error(f"SQL me galti ho gayi: {e}")
@@ -94,7 +100,23 @@ if file is not None:
         st.write(f"Q: {q}")
         st.write(ans_df)
         st.success(ins)
-    
+
+    # --- Download Report Wala Code ---
+    if len(st.session_state.history) > 0:
+        report = "AI Data Analyst - Report\n\n"
+        for q, ans_df, ins in st.session_state.history:
+            report += f"Question: {q}\n"
+            report += f"Answer:\n{ans_df.to_string()}\n"
+            report += f"Insight: {ins}\n"
+            report += "\n------------------------\n\n"
+        
+        st.download_button(
+            label="Report Download Karo 📥",
+            data=report,
+            file_name="AI_Report.txt",
+            mime="text/plain"
+        )
+
     if st.button("Clear Chat History 🧹"):
         st.session_state.history = []
         st.rerun()
